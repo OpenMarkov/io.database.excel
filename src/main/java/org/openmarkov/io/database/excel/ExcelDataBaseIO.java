@@ -67,7 +67,6 @@ public class ExcelDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {
         int[][] cases= null;
         String stateName="";
         State state;
-        State[] aux = new State[1];
         ArrayList<String> variableNames=new ArrayList<String>();
         /* Each field stores an ArrayList with the StateNames of the 
          * corresponding variable */
@@ -153,7 +152,8 @@ public class ExcelDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {
             infoNode.put("TypeOfVariable", VariableType.FINITE_STATES.name());
             infoNode.put("CoordinateX", new Integer(0).toString());
             infoNode.put("CoordinateY", new Integer(0).toString());
-            infoNode.put("UseDefaultStates", new Boolean(false).toString()); 
+            infoNode.put("UseDefaultStates", new Boolean(false).toString());
+            State[] aux = new State[1];
             Variable variable = new Variable(variableName, 
                     (State[])variableStates[i].toArray(aux));
             ProbNode probNode = probNet.addVariable(variable, NodeType.CHANCE);
