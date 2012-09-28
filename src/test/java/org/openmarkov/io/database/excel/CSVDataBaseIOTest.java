@@ -14,7 +14,7 @@ import static org.junit.Assert.assertTrue;
 
 import java.io.IOException;
 import java.net.URL;
-import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -44,7 +44,7 @@ public class CSVDataBaseIOTest {
 		    CSVDataBaseIO databaseIO = new CSVDataBaseIO ();
 		    URL file = getClass().getResource (fileName);
 			CaseDatabase database = databaseIO.load(file.getFile ());
-			ArrayList<Variable> variables = database.getProbNet ().getVariables();
+			List<Variable> variables = database.getVariables();
 			// test number of variables
 			assertEquals(variablesNames.length, variables.size());
 			// test variables names

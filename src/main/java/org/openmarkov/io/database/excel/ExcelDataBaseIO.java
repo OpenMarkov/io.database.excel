@@ -163,7 +163,7 @@ public class ExcelDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {
         }
         probNet.additionalProperties = ioNet;
         
-        return new CaseDatabase (probNet, cases) ;
+        return new CaseDatabase (probNet.getVariables (), cases) ;
     }
     
     /** This method writes an Excel database file
@@ -188,12 +188,12 @@ public class ExcelDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {
         HSSFRow row = sheet.createRow((short)0);
         
         /* Attributes */
-        for (ProbNode node : database.getProbNet ().getProbNodes()){ 
-            String nodeName = node.getName();
+        for (Variable variable : database.getVariables ()){ 
+            String variableName = variable.getName();
             // Create a cell and put a value in it.
             HSSFCell cell = row.createCell((short)numCell, HSSFCell.
                     CELL_TYPE_STRING);
-            cell.setCellValue(new HSSFRichTextString(nodeName));
+            cell.setCellValue(new HSSFRichTextString(variableName));
             numCell++;
         }
         
@@ -204,8 +204,7 @@ public class ExcelDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {
             for (int j = 0; j < cases[i].length; j++){
                 // Create a cell and put a value in it.
                 HSSFCell cell = row.createCell((short)j);
-                data = database.getProbNet ().getProbNodes().get(j).getVariable().
-                        getStates()[cases[i][j]].getName();
+                data = database.getVariables().get(j).getStates()[cases[i][j]].getName();
                 if(data.equals("?"))
                     continue;
                 try{

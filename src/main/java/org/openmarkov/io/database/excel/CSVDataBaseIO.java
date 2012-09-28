@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Scanner;
 
 import org.openmarkov.core.exception.ProbNodeNotFoundException;
@@ -113,7 +114,7 @@ public class CSVDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {
                 cases[i][j] = row[j];
             }
         }
-        return new CaseDatabase(probNet, cases);
+        return new CaseDatabase(probNet.getVariables (), cases);
     }
 
     /** This method writes a CSV database file
@@ -133,7 +134,7 @@ public class CSVDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {
             FileOutputStream fileOut = new FileOutputStream (fileName);
             writer = new OutputStreamWriter (fileOut);
             // Write the first line with the variables names
-            ArrayList<Variable> variables = database.getProbNet ().getVariables ();
+            List<Variable> variables = database.getVariables ();
             int numVariablesMinus1 = variables.size () - 1;
             for (int i = 0; i < numVariablesMinus1; i++)
             {
@@ -184,7 +185,7 @@ public class CSVDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {
     	for (int i = 0; i < newCases.length; i++) {
     		newCases[i] = cases.get(i);
     	}
-    	save(fileName, new CaseDatabase (probNet, newCases));
+    	save(fileName, new CaseDatabase (probNet.getVariables (), newCases));
     }
     
     /** Reads the first line of a 'csv' file where is stored the variable list. 
