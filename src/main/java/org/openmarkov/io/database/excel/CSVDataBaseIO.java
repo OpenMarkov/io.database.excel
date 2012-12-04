@@ -16,6 +16,7 @@ import java.io.OutputStreamWriter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
 
 import org.openmarkov.core.exception.ProbNodeNotFoundException;
@@ -60,7 +61,6 @@ public class CSVDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {
      * @throws IOException if the file does not exist or hte file format is not
      * correct.
      * @throws Exception if any other error occurs. */
-	@SuppressWarnings("unchecked")
     public CaseDatabase load (String fileName)
         throws IOException
     {
@@ -69,7 +69,7 @@ public class CSVDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {
         File file = new File (fileName);
         Scanner scanner = new Scanner (file);
         // first use a Scanner to get each line
-        ArrayList<String> variablesNames;
+        List<String> variablesNames;
         if (scanner.hasNextLine ())
         {
             variablesNames = getVariableNames (scanner.nextLine ());
@@ -80,13 +80,13 @@ public class CSVDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {
             throw new IOException ("Bad format csv file: Empty file.");
         }
         int numColumns = variablesNames.size ();
-        ArrayList<String>[] variablesStatesNames = (ArrayList<String>[]) new ArrayList[numColumns];
+        List<List<String>> variablesStatesNames = new ArrayList<>(numColumns);
         for (int i = 0; i < numColumns; i++)
         {
-            variablesStatesNames[i] = new ArrayList<String> ();
+            variablesStatesNames.add(new ArrayList<String> ());
         }
-        ArrayList<int[]> data = new ArrayList<int[]> (); // Read data
-        ArrayList<HashMap<String, Integer>> variablesStates = new ArrayList<HashMap<String, Integer>> (); // Variables
+        List<int[]> data = new ArrayList<int[]> (); // Read data
+        List<Map<String, Integer>> variablesStates = new ArrayList<Map<String, Integer>> (); // Variables
                                                                                                           // states
         for (int i = 0; i < numColumns; i++)
         {
@@ -221,8 +221,8 @@ public class CSVDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {
      * @return A data line, each cell contains the state number readed. 
      *  <code>Integer[]</code>. */
     private int[] getDataLine (String line,
-                               ArrayList<HashMap<String, Integer>> variablesStates,
-                               ArrayList<String>[] variablesStatesNames)
+                               List<Map<String, Integer>> variablesStates,
+                               List<List<String>> variablesStatesNames)
     {
         int[] statesLines = new int[variablesStates.size ()];
         Scanner scanner = new Scanner (line);
@@ -242,13 +242,13 @@ public class CSVDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {
                 default :
                     break;
             }
-            HashMap<String, Integer> variableStates = variablesStates.get (numVariable);
+            Map<String, Integer> variableStates = variablesStates.get (numVariable);
             Integer stateNumber = variableStates.get (stateVariable);
             if (stateNumber == null)
             {
                 stateNumber = variableStates.size ();
                 variableStates.put (stateVariable, stateNumber);
-                variablesStatesNames[numVariable].add (stateVariable);
+                variablesStatesNames.get (numVariable).add (stateVariable);
             }
             statesLines[numVariable] = stateNumber;
             numVariable++;
@@ -261,20 +261,19 @@ public class CSVDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {
      *  <code>ProbNet</code> with a
      *  <code>openmarkov.networks.constraints.compound.BNConstraint</code>. */
     public static ProbNet getBayesNetVariables(String fileName, 
-            ArrayList<String> variablesNames,
-            ArrayList<String>[] variablesStatesNames) {
+            List<String> variablesNames,
+            List<List<String>> variablesStatesNames) {
         ProbNet probNet = new ProbNet(BayesianNetworkType.getUniqueInstance ());
         HashMap<String, String> ioNet = new HashMap<String, String>();
         ioNet.put("Name", fileName);
-        int numVar=0; 
-        for (String variableName : variablesNames){ 
-            HashMap<String, String> infoNode = new HashMap<String, 
-                        String>();
-            State[] states = new State[variablesStatesNames[numVar].size()];
-            int i=0;
-            for (String stateName : variablesStatesNames[numVar]){
-                states[i] = new State(variablesStatesNames[numVar].get(i));
-                i++;
+        for (int i = 0; i < variablesNames.size (); ++i){ 
+            String variableName = variablesNames.get (i);
+            List<String> variableStateNames = variablesStatesNames.get (i);
+            Map<String, String> infoNode = new HashMap<String, String>();
+            State[] states = new State[variableStateNames.size()];
+            
+            for (int j=0; j <variableStateNames.size (); ++j){
+                states[j] = new State(variableStateNames.get (j));
             }
             infoNode.put("Title", variableName);
             infoNode.put("CoordinateX", "0");
@@ -284,7 +283,6 @@ public class CSVDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {
             ProbNode probNode = probNet.addVariable(variable, NodeType.CHANCE);
             probNode.additionalProperties = infoNode;
             infoNode.put("Name", variableName);
-            numVar++;
         }
         probNet.additionalProperties = ioNet;
 
