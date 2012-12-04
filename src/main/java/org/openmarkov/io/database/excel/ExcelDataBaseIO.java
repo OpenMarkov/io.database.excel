@@ -15,6 +15,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 import org.apache.poi.hssf.usermodel.HSSFCell;
 import org.apache.poi.hssf.usermodel.HSSFRichTextString;
@@ -67,10 +68,10 @@ public class ExcelDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {
         int[][] cases= null;
         String stateName="";
         State state;
-        ArrayList<String> variableNames=new ArrayList<String>();
+        List<String> variableNames=new ArrayList<String>();
         /* Each field stores an ArrayList with the StateNames of the 
          * corresponding variable */
-        ArrayList<State>[] variableStates; 
+        List<State>[] variableStates; 
         
         //create a POIFSFileSystem object to read the data
         POIFSFileSystem fs = new POIFSFileSystem(new FileInputStream(fileName));
@@ -92,7 +93,7 @@ public class ExcelDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {
         // the first row contains the names of the variables
         row=sheet.getRow(0);
         for (int i = 0; i < columns; i++){
-            variableNames.add(row.getCell((short) i).getRichStringCellValue()
+            variableNames.add(row.getCell(i).getRichStringCellValue()
                     .getString());
             variableStates[i] = new ArrayList<State>();
         }
@@ -107,7 +108,7 @@ public class ExcelDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {
             if(row != null){
                 columns=row.getPhysicalNumberOfCells();
                 for (int j=0; j<numVariables; j++){
-                    cell = row.getCell((short) j); 
+                    cell = row.getCell(j); 
                     /* we can have a string or an integer. If we have an
                      absent value, cell is null*/
                     if ((cell == null) || (cell.getCellType()==cell.
@@ -191,7 +192,7 @@ public class ExcelDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {
         for (Variable variable : database.getVariables ()){ 
             String variableName = variable.getName();
             // Create a cell and put a value in it.
-            HSSFCell cell = row.createCell((short)numCell, HSSFCell.
+            HSSFCell cell = row.createCell(numCell, HSSFCell.
                     CELL_TYPE_STRING);
             cell.setCellValue(new HSSFRichTextString(variableName));
             numCell++;
@@ -203,7 +204,7 @@ public class ExcelDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {
             row = sheet.createRow((short)i+1);
             for (int j = 0; j < cases[i].length; j++){
                 // Create a cell and put a value in it.
-                HSSFCell cell = row.createCell((short)j);
+                HSSFCell cell = row.createCell(j);
                 data = database.getVariables().get(j).getStates()[cases[i][j]].getName();
                 if(data.equals("?"))
                     continue;

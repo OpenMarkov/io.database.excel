@@ -76,6 +76,7 @@ public class CSVDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {
         }
         else
         {
+            scanner.close ();
             throw new IOException ("Bad format csv file: Empty file.");
         }
         int numColumns = variablesNames.size ();
@@ -204,6 +205,7 @@ public class CSVDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {
         }
         if (variableNames.size () == 0)
         {
+            scanner.close ();
             throw new IOException ("Empty of invalid first line in csv file.");
         }
         scanner.close ();
