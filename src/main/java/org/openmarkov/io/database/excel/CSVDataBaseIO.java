@@ -86,8 +86,7 @@ public class CSVDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {
             variablesStatesNames.add(new ArrayList<String> ());
         }
         List<int[]> data = new ArrayList<int[]> (); // Read data
-        List<Map<String, Integer>> variablesStates = new ArrayList<Map<String, Integer>> (); // Variables
-                                                                                                          // states
+        List<Map<String, Integer>> variablesStates = new ArrayList<Map<String, Integer>> (); // Variables states
         for (int i = 0; i < numColumns; i++)
         {
             variablesStates.add (new HashMap<String, Integer> ());
@@ -95,8 +94,7 @@ public class CSVDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {
         int numRows = 0;
         while (scanner.hasNextLine ())
         {
-            data.add (getDataLine (scanner.nextLine (), variablesStates,
-                                   variablesStatesNames));
+            data.add (getDataLine (scanner.nextLine (), variablesStates, variablesStatesNames));
             numRows++;
         }
         scanner.close (); // ensure the underlying stream is always closed
