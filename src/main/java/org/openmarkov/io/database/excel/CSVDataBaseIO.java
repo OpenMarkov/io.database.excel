@@ -278,7 +278,7 @@ public class CSVDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {
             infoNode.put("CoordinateY", "0");
             infoNode.put("UseDefaultStates", "false");
             Variable variable = new Variable(variableName, states);
-            ProbNode probNode = probNet.addVariable(variable, NodeType.CHANCE);
+            ProbNode probNode = probNet.addProbNode(variable, NodeType.CHANCE);
             probNode.additionalProperties = infoNode;
             infoNode.put("Name", variableName);
         }

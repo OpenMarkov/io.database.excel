@@ -157,7 +157,7 @@ public class ExcelDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {
             State[] aux = new State[1];
             Variable variable = new Variable(variableName, 
                     (State[])variableStates[i].toArray(aux));
-            ProbNode probNode = probNet.addVariable(variable, NodeType.CHANCE);
+            ProbNode probNode = probNet.addProbNode(variable, NodeType.CHANCE);
             probNode.additionalProperties = infoNode;
             infoNode.put("Name", variableName);
             i++;
