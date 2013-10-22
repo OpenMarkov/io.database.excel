@@ -103,41 +103,46 @@ public class ExcelDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {
         // is the row index of the excel datasheet. 
         // A cell contains the StateName index corresponding to
         // the String in the excel file cell
-        for (int i = 1; i < rows; i++){
-            row = sheet.getRow(i);
-            if(row != null){
-                columns=row.getPhysicalNumberOfCells();
-                for (int j=0; j<numVariables; j++){
-                    cell = row.getCell(j); 
-                    /* we can have a string or an integer. If we have an
-                     absent value, cell is null*/
-                    if ((cell == null) || (cell.getCellType()==cell.
-                            CELL_TYPE_BLANK))
-                        stateName = "?";
-                    else if (cell.getCellType()==HSSFCell.CELL_TYPE_STRING){
-                        if (cell.getRichStringCellValue().length()==0)
-                            stateName = "?";
-                        else
-                            stateName = cell.getRichStringCellValue().
-                            getString();
-                    }
-                    else if (cell.getCellType()==HSSFCell.CELL_TYPE_BOOLEAN) {
-                    	stateName = Boolean.toString(cell.
-                    			getBooleanCellValue());
-                    } else 
-                    	stateName = "" + (double) cell.
-                			getNumericCellValue();
-                    
-                    state = new State(stateName);
-                    index = variableStates[j].indexOf(state);
-                    if (index==-1){
-                        variableStates[j].add(state);
-                        index = variableStates[j].indexOf(state);
-                    }
-                    cases[i-1][j]= index;         
-                }
-            }
-        }
+		for (int i = 1; i < rows; i++) {
+			row = sheet.getRow(i);
+			if (row != null) {
+				columns = row.getPhysicalNumberOfCells();
+				for (int j = 0; j < numVariables; j++) {
+					try
+					{
+					cell = row.getCell(j);
+					/*
+					 * we can have a string or an integer. If we have an absent
+					 * value, cell is null
+					 */
+					if ((cell == null) || (cell.getCellType() == cell.CELL_TYPE_BLANK))
+						stateName = "?";
+					else if (cell.getCellType() == HSSFCell.CELL_TYPE_STRING) {
+						if (cell.getRichStringCellValue().length() == 0)
+							stateName = "?";
+						else
+							stateName = cell.getRichStringCellValue().getString();
+					} else if (cell.getCellType() == HSSFCell.CELL_TYPE_BOOLEAN) {
+						stateName = Boolean.toString(cell.getBooleanCellValue());
+					} else{
+						Double doubleValue = cell.getNumericCellValue();
+						stateName = doubleValue == Math.round(doubleValue)? new Integer(doubleValue.intValue()).toString() : "" +doubleValue;
+					}
+					}catch(Exception e)
+					{
+						throw new IOException("Error reading cell [" + i + "," + j + "]: " + e.getMessage());
+					}
+
+					state = new State(stateName);
+					index = variableStates[j].indexOf(state);
+					if (index == -1) {
+						variableStates[j].add(state);
+						index = variableStates[j].indexOf(state);
+					}
+					cases[i - 1][j] = index;
+				}
+			}
+		}
             
         /* Creation of the probNet. The probNet only contains variables but
          * no links. */
