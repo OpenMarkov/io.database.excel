@@ -29,7 +29,7 @@ import org.openmarkov.core.io.database.CaseDatabaseWriter;
 import org.openmarkov.core.io.database.plugin.CaseDatabaseFormat;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.core.model.network.ProbNode;
+import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
@@ -162,7 +162,7 @@ public class ExcelDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {
             State[] aux = new State[1];
             Variable variable = new Variable(variableName, 
                     (State[])variableStates[i].toArray(aux));
-            ProbNode probNode = probNet.addProbNode(variable, NodeType.CHANCE);
+            Node probNode = probNet.addNode(variable, NodeType.CHANCE);
             probNode.additionalProperties = infoNode;
             infoNode.put("Name", variableName);
             i++;

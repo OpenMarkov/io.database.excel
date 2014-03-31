@@ -27,7 +27,7 @@ import org.openmarkov.core.io.database.exception.UnableToOpenModelNet;
 import org.openmarkov.core.io.database.plugin.CaseDatabaseFormat;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.core.model.network.ProbNode;
+import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
@@ -278,7 +278,7 @@ public class CSVDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {
             infoNode.put("CoordinateY", "0");
             infoNode.put("UseDefaultStates", "false");
             Variable variable = new Variable(variableName, states);
-            ProbNode probNode = probNet.addProbNode(variable, NodeType.CHANCE);
+            Node probNode = probNet.addNode(variable, NodeType.CHANCE);
             probNode.additionalProperties = infoNode;
             infoNode.put("Name", variableName);
         }
