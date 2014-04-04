@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
 
-import org.openmarkov.core.exception.ProbNodeNotFoundException;
+import org.openmarkov.core.exception.NodeNotFoundException;
 import org.openmarkov.core.io.database.CaseDatabase;
 import org.openmarkov.core.io.database.CaseDatabaseReader;
 import org.openmarkov.core.io.database.CaseDatabaseWriter;
@@ -120,7 +120,7 @@ public class CSVDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {
      * @param fileName <code>String</code> path to the resulting .csv file
      * @param probNet <code>ProbNet</code> contains the list of variables
      * @param cases <code>int[][]</code> examples to save in the database
-     * @throws ProbNodeNotFoundException 
+     * @throws NodeNotFoundException 
      * @throws UnableToOpenModelNet 
      * @throws java.lang.Exception */
     public void save (String fileName, CaseDatabase database)
@@ -278,8 +278,8 @@ public class CSVDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {
             infoNode.put("CoordinateY", "0");
             infoNode.put("UseDefaultStates", "false");
             Variable variable = new Variable(variableName, states);
-            Node probNode = probNet.addNode(variable, NodeType.CHANCE);
-            probNode.additionalProperties = infoNode;
+            Node node = probNet.addNode(variable, NodeType.CHANCE);
+            node.additionalProperties = infoNode;
             infoNode.put("Name", variableName);
         }
         probNet.additionalProperties = ioNet;
