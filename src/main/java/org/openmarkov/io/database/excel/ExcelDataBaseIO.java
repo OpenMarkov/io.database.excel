@@ -172,8 +172,7 @@ public class ExcelDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {
     
     /** This method writes an Excel database file
      * @param fileName <code>String</code> path to the resulting .xls file
-     * @param probNet <code>ProbNet</code> contains the list of variables
-     * @param cases <code>int[][]</code> examples to save in the database
+     * @param database <code>int[][]</code> examples to save in the database
      * @throws IOException 
      * @throws java.lang.Exception
      */
