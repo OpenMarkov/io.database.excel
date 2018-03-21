@@ -116,8 +116,7 @@ public class CSVDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {
 
     /** This method writes a CSV database file
      * @param fileName <code>String</code> path to the resulting .csv file
-     * @param probNet <code>ProbNet</code> contains the list of variables
-     * @param cases <code>int[][]</code> examples to save in the database
+     * @param database <code>int[][]</code> examples to save in the database
      * @throws NodeNotFoundException 
      * @throws UnableToOpenModelNet 
      * @throws java.lang.Exception */
@@ -186,7 +185,7 @@ public class CSVDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {
     }
     
     /** Reads the first line of a 'csv' file where is stored the variable list. 
-     * @param firstLine. <code>String</code>
+     * @param firstLine <code>String</code>
      * @return Variables list. <code>ArrayList</code> of <code>String</code> */
     private ArrayList<String> getVariableNames (String firstLine)
         throws IOException
@@ -210,8 +209,8 @@ public class CSVDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {
     
     /** Reads a data line of a 'csv' file. 
      * @param variablesStatesNames 
-     * @param line. Data to be parsed. <code>String</code>
-     * @param variablesStates. Current states of variables that can be updated
+     * @param line Data to be parsed. <code>String</code>
+     * @param variablesStates Current states of variables that can be updated
      *  if appears new ones. <code>ArrayList</code> of <code>HashSet</code> of
      *  <code>String</code>.
      * @return A data line, each cell contains the state number readed. 
