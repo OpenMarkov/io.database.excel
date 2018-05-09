@@ -96,7 +96,7 @@ import java.util.List;
 
 		// Gets a int[][] variable that represents the excel file.
 		// The first coordinate is the variable index and the second
-		// is the row index of the excel datasheet.
+		// is the row index of the excel datasheet. (IT'S THE OTHER WAY)
 		// A cell contains the StateName index corresponding to
 		// the String in the excel file cell
 		for (int i = 1; i < rows; i++) {
@@ -221,4 +221,5 @@ import java.util.List;
 		wb.write(fileOut);
 		fileOut.close();
 	}
+
 }
