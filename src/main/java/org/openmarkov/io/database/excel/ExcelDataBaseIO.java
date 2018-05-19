@@ -13,6 +13,7 @@ import org.apache.poi.hssf.usermodel.HSSFRow;
 import org.apache.poi.hssf.usermodel.HSSFSheet;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.poifs.filesystem.POIFSFileSystem;
+import org.apache.poi.ss.usermodel.CellType;
 import org.openmarkov.core.io.database.CaseDatabase;
 import org.openmarkov.core.io.database.CaseDatabaseReader;
 import org.openmarkov.core.io.database.CaseDatabaseWriter;
@@ -110,14 +111,23 @@ import java.util.List;
 						 * we can have a string or an integer. If we have an absent
 						 * value, cell is null
 						 */
-						if ((cell == null) || (cell.getCellType() == cell.CELL_TYPE_BLANK))
+						/* EXTERNAL LIBRARY NOTE:
+						 * Apache POI is expected to recover getCellType() on version 4.0.
+						 * When it happens, switch the the three if lines for the commented ones.
+						 */
+						// if ((cell == null) || (cell.getCellType() == cell.CELL_TYPE_BLANK))
+						if ((cell == null) || (cell.getCellTypeEnum() == CellType.BLANK))
 							stateName = "?";
-						else if (cell.getCellType() == HSSFCell.CELL_TYPE_STRING) {
+
+						// else if (cell.getCellType() == HSSFCell.CELL_TYPE_STRING) {
+						else if (cell.getCellTypeEnum() == CellType.STRING) {
 							if (cell.getRichStringCellValue().length() == 0)
 								stateName = "?";
 							else
 								stateName = cell.getRichStringCellValue().getString();
-						} else if (cell.getCellType() == HSSFCell.CELL_TYPE_BOOLEAN) {
+
+						// } else if (cell.getCellType() == HSSFCell.CELL_TYPE_BOOLEAN) {
+						} else if (cell.getCellTypeEnum() == CellType.BOOLEAN) {
 							stateName = Boolean.toString(cell.getBooleanCellValue());
 						} else {
 							Double doubleValue = cell.getNumericCellValue();
@@ -190,8 +200,7 @@ import java.util.List;
 		for (Variable variable : database.getVariables()) {
 			String variableName = variable.getName();
 			// Create a cell and put a value in it.
-			HSSFCell cell = row.createCell(numCell, HSSFCell.
-					CELL_TYPE_STRING);
+			HSSFCell cell = row.createCell(numCell);
 			cell.setCellValue(new HSSFRichTextString(variableName));
 			numCell++;
 		}
