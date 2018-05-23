@@ -69,7 +69,7 @@ import java.util.List;
 		if (fileName.endsWith(".xls")) {
 			return loadXls(fileName);
 
-		} else if (fileName.endsWith(".xslx")) {
+		} else if (fileName.endsWith(".xlsx")) {
 			return loadXlsx(fileName);
 		} else {
 			throw new IOException("Can't read from that format.");
@@ -310,7 +310,7 @@ import java.util.List;
 	}
 
 	/**
-	 * This method writes an Excel database file in xslx format
+	 * This method writes an Excel database file in xlsx format
 	 *
 	 * @param fileName <code>String</code> path to the resulting .xlsx file
 	 * @param database <code>int[][]</code> examples to save in the database
