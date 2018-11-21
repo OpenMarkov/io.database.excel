@@ -148,8 +148,8 @@ import java.util.List;
 						} else {
 							Double doubleValue = cell.getNumericCellValue();
 							stateName = doubleValue == Math.round(doubleValue) ?
-									new Integer(doubleValue.intValue()).toString() :
-									"" + doubleValue;
+									Integer.toString(doubleValue.intValue()) :
+									Double.toString(doubleValue);
 						}
 					} catch (Exception e) {
 						throw new IOException("Error reading cell [" + i + "," + j + "]: " + e.getMessage());
@@ -177,9 +177,9 @@ import java.util.List;
 			infoNode.put("Title", variableName);
 			infoNode.put("NodeType", NodeType.CHANCE.name());
 			infoNode.put("TypeOfVariable", VariableType.FINITE_STATES.name());
-			infoNode.put("CoordinateX", new Integer(0).toString());
-			infoNode.put("CoordinateY", new Integer(0).toString());
-			infoNode.put("UseDefaultStates", new Boolean(false).toString());
+			infoNode.put("CoordinateX", "0");
+			infoNode.put("CoordinateY", "0");
+			infoNode.put("UseDefaultStates", "false");
 			State[] aux = new State[1];
 			Variable variable = new Variable(variableName, (State[]) variableStates[i].toArray(aux));
 			Node node = probNet.addNode(variable, NodeType.CHANCE);
@@ -265,8 +265,8 @@ import java.util.List;
 						} else {
 							Double doubleValue = cell.getNumericCellValue();
 							stateName = doubleValue == Math.round(doubleValue) ?
-									new Integer(doubleValue.intValue()).toString() :
-									"" + doubleValue;
+									Integer.toString(doubleValue.intValue()) :
+									Double.toString(doubleValue);
 						}
 					} catch (Exception e) {
 						throw new IOException("Error reading cell [" + i + "," + j + "]: " + e.getMessage());
@@ -294,9 +294,9 @@ import java.util.List;
 			infoNode.put("Title", variableName);
 			infoNode.put("NodeType", NodeType.CHANCE.name());
 			infoNode.put("TypeOfVariable", VariableType.FINITE_STATES.name());
-			infoNode.put("CoordinateX", new Integer(0).toString());
-			infoNode.put("CoordinateY", new Integer(0).toString());
-			infoNode.put("UseDefaultStates", new Boolean(false).toString());
+			infoNode.put("CoordinateX", "0");
+			infoNode.put("CoordinateY", "0");
+			infoNode.put("UseDefaultStates", "false");
 			State[] aux = new State[1];
 			Variable variable = new Variable(variableName, (State[]) variableStates[i].toArray(aux));
 			Node node = probNet.addNode(variable, NodeType.CHANCE);

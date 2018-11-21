@@ -210,7 +210,7 @@ import java.util.Scanner;
 		ArrayList<String> variableNames = new ArrayList<String>();
 		// Use a second Scanner to parse the content of each line
 		Scanner scanner = new Scanner(firstLine);
-		scanner.useDelimiter(",|;");
+		scanner.useDelimiter("[,;]");
 		while (scanner.hasNext()) {
 			variableNames.add(scanner.next());
 		}
@@ -237,7 +237,7 @@ import java.util.Scanner;
 			List<List<String>> variablesStatesNames) {
 		int[] statesLines = new int[variablesStates.size()];
 		Scanner scanner = new Scanner(line);
-		scanner.useDelimiter(",|;");
+		scanner.useDelimiter("[,;]");
 		int numVariable = 0;
 		while (scanner.hasNext()) {
 			String stateVariable = scanner.next();
