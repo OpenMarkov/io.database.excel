@@ -95,7 +95,6 @@ import java.util.Scanner;
 	 * @return <code>CaseDatabase</code> with the cases in the database.
 	 * @throws IOException if the file does not exist or hte file format is not
 	 *                     correct.
-	 * @throws Exception   if any other error occurs.
 	 */
 	public CaseDatabase load(String fileName) throws IOException {
 		ProbNet probNet = new ProbNet();
@@ -146,9 +145,7 @@ import java.util.Scanner;
 	 *
 	 * @param fileName <code>String</code> path to the resulting .csv file
 	 * @param database <code>int[][]</code> examples to save in the database
-	 * @throws NodeNotFoundException
-	 * @throws UnableToOpenModelNet
-	 * @throws java.lang.Exception
+	 * @throws IOException IOException
 	 */
 	public void save(String fileName, CaseDatabase database) throws IOException {
 		OutputStreamWriter writer = null;

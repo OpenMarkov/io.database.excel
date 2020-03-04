@@ -62,7 +62,6 @@ import java.util.List;
 	 * @return <code>int[][]</code> matrix with the cases in the database.
 	 * @throws IOException if the file does not exist or the file format is not
 	 *                     correct.
-	 * @throws Exception   if any other error occurs.
 	 */
 	@SuppressWarnings({ "unchecked", "static-access" }) public CaseDatabase load(String fileName) throws IOException {
 
@@ -314,8 +313,7 @@ import java.util.List;
 	 *
 	 * @param fileName <code>String</code> path to the resulting .xlsx file
 	 * @param database <code>int[][]</code> examples to save in the database
-	 * @throws IOException
-	 * @throws java.lang.Exception
+	 * @throws IOException IOException
 	 */
 	public void save(String fileName, CaseDatabase database) throws IOException {
 		String data;
