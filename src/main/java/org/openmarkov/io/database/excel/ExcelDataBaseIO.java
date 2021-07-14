@@ -36,6 +36,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 
 /**
@@ -168,11 +169,11 @@ import java.util.List;
 		/* Creation of the probNet. The probNet only contains variables but
 		 * no links. */
 		ProbNet probNet = new ProbNet(BayesianNetworkType.getUniqueInstance());
-		HashMap<String, String> ioNet = new HashMap<String, String>();
+		LinkedHashMap<String, String> ioNet = new LinkedHashMap<String, String>();
 		ioNet.put("Name", fileName);
 		int i = 0;
 		for (String variableName : variableNames) {
-			HashMap<String, String> infoNode = new HashMap<String, String>();
+			LinkedHashMap<String, String> infoNode = new LinkedHashMap<String, String>();
 			infoNode.put("Title", variableName);
 			infoNode.put("NodeType", NodeType.CHANCE.name());
 			infoNode.put("TypeOfVariable", VariableType.FINITE_STATES.name());
@@ -285,11 +286,11 @@ import java.util.List;
 		/* Creation of the probNet. The probNet only contains variables but
 		 * no links. */
 		ProbNet probNet = new ProbNet(BayesianNetworkType.getUniqueInstance());
-		HashMap<String, String> ioNet = new HashMap<String, String>();
+		LinkedHashMap<String, String> ioNet = new LinkedHashMap<String, String>();
 		ioNet.put("Name", fileName);
 		int i = 0;
 		for (String variableName : variableNames) {
-			HashMap<String, String> infoNode = new HashMap<String, String>();
+			LinkedHashMap<String, String> infoNode = new LinkedHashMap<String, String>();
 			infoNode.put("Title", variableName);
 			infoNode.put("NodeType", NodeType.CHANCE.name());
 			infoNode.put("TypeOfVariable", VariableType.FINITE_STATES.name());

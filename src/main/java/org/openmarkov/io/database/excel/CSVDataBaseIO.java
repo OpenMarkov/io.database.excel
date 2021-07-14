@@ -26,6 +26,7 @@ import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
@@ -60,12 +61,12 @@ import java.util.Scanner;
 	public static ProbNet getBayesNetVariables(String fileName, List<String> variablesNames,
 			List<List<String>> variablesStatesNames) {
 		ProbNet probNet = new ProbNet(BayesianNetworkType.getUniqueInstance());
-		HashMap<String, String> ioNet = new HashMap<String, String>();
+		LinkedHashMap<String, String> ioNet = new LinkedHashMap<String, String>();
 		ioNet.put("Name", fileName);
 		for (int i = 0; i < variablesNames.size(); ++i) {
 			String variableName = variablesNames.get(i);
 			List<String> variableStateNames = variablesStatesNames.get(i);
-			Map<String, String> infoNode = new HashMap<String, String>();
+			LinkedHashMap<String, String> infoNode = new LinkedHashMap<String, String>();
 			State[] states = new State[variableStateNames.size()];
 
 			for (int j = 0; j < variableStateNames.size(); ++j) {
