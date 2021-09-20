@@ -7,11 +7,9 @@
 
 package org.openmarkov.io.database.excel;
 
-import org.openmarkov.core.exception.NodeNotFoundException;
 import org.openmarkov.core.io.database.CaseDatabase;
 import org.openmarkov.core.io.database.CaseDatabaseReader;
 import org.openmarkov.core.io.database.CaseDatabaseWriter;
-import org.openmarkov.core.io.database.exception.UnableToOpenModelNet;
 import org.openmarkov.core.io.database.plugin.CaseDatabaseFormat;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
@@ -20,10 +18,7 @@ import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.OutputStreamWriter;
+import java.io.*;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -51,7 +46,7 @@ import java.util.Scanner;
 	 * This variable is useful to avoid transcription problems when the data
 	 * source has been entered by persons.
 	 */
-	public static int translateToLowerUpperCase = 0;
+	private static int translateToLowerUpperCase = 0;
 
 	/**
 	 * Returns a bayesian network with a list of variables:
@@ -61,7 +56,7 @@ import java.util.Scanner;
 	public static ProbNet getBayesNetVariables(String fileName, List<String> variablesNames,
 			List<List<String>> variablesStatesNames) {
 		ProbNet probNet = new ProbNet(BayesianNetworkType.getUniqueInstance());
-		LinkedHashMap<String, String> ioNet = new LinkedHashMap<String, String>();
+		LinkedHashMap<String, String> ioNet = new LinkedHashMap<>();
 		ioNet.put("Name", fileName);
 		for (int i = 0; i < variablesNames.size(); ++i) {
 			String variableName = variablesNames.get(i);
@@ -98,7 +93,7 @@ import java.util.Scanner;
 	 *                     correct.
 	 */
 	public CaseDatabase load(String fileName) throws IOException {
-		ProbNet probNet = new ProbNet();
+		// TODO Solve: This method assumes that 1) ALL the states of every variable are always included in the dataset, 2) All the variables are discrete.
 		// First row contains all the attributes names and the attributes number
 		File file = new File(fileName);
 		Scanner scanner = new Scanner(file);
@@ -130,7 +125,7 @@ import java.util.Scanner;
 		 * Creation of the probNet. The probNet only contains variables but no
 		 * links.
 		 */
-		probNet = getBayesNetVariables(fileName, variablesNames, variablesStatesNames);
+		ProbNet probNet = getBayesNetVariables(fileName, variablesNames, variablesStatesNames);
 		int[][] cases = new int[numRows][numColumns];
 		for (int i = 0; i < numRows; i++) {
 			int[] row = data.get(i);
@@ -149,11 +144,14 @@ import java.util.Scanner;
 	 * @throws IOException IOException
 	 */
 	public void save(String fileName, CaseDatabase database) throws IOException {
-		OutputStreamWriter writer = null;
+		Writer writer = null;
 		try {
+			writer = new BufferedWriter(new OutputStreamWriter(
+					new FileOutputStream(fileName), "UTF-8"));
+
 			// Resource to write text file
-			FileOutputStream fileOut = new FileOutputStream(fileName);
-			writer = new OutputStreamWriter(fileOut);
+//			FileOutputStream fileOut = new FileOutputStream(fileName);
+//			writer = new OutputStreamWriter(fileOut);
 			// Write the first line with the variables names
 			List<Variable> variables = database.getVariables();
 			int numVariablesMinus1 = variables.size() - 1;
