@@ -12,13 +12,12 @@ import org.apache.poi.hssf.usermodel.HSSFRichTextString;
 import org.apache.poi.hssf.usermodel.HSSFRow;
 import org.apache.poi.hssf.usermodel.HSSFSheet;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
+import org.apache.poi.openxml4j.opc.OPCPackage;
 import org.apache.poi.poifs.filesystem.POIFSFileSystem;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.Row;
-import org.apache.poi.xssf.usermodel.XSSFRichTextString;
-import org.apache.poi.xssf.usermodel.XSSFSheet;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.apache.poi.xssf.usermodel.*;
 import org.openmarkov.core.io.database.CaseDatabase;
 import org.openmarkov.core.io.database.CaseDatabaseReader;
 import org.openmarkov.core.io.database.CaseDatabaseWriter;
@@ -193,8 +192,10 @@ import java.util.List;
 	}
 
 	private CaseDatabase loadXls(String fileName) throws IOException {
-		HSSFRow row;
-		HSSFCell cell;
+
+		XSSFRow row;
+		XSSFCell cell;
+
 		int rows = 0, columns = 0, numVariables = 0, index = 0;
 		int[][] cases = null;
 		String stateName = "";
@@ -204,12 +205,11 @@ import java.util.List;
 		 * corresponding variable */
 		List<State>[] variableStates;
 
-		//create a POIFSFileSystem object to read the data
-		POIFSFileSystem fs = new POIFSFileSystem(new FileInputStream(fileName));
 		// create a workbook out of the input stream
-		HSSFWorkbook wb = new HSSFWorkbook(fs);
+		XSSFWorkbook wb = new XSSFWorkbook(new FileInputStream(fileName));
+
 		// get a reference to the worksheet
-		HSSFSheet sheet = wb.getSheetAt(0);
+		XSSFSheet sheet = wb.getSheetAt(0);
 
 		// number of rows and columns
 		rows = sheet.getPhysicalNumberOfRows();
