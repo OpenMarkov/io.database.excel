@@ -12,7 +12,6 @@ import org.apache.poi.hssf.usermodel.HSSFRichTextString;
 import org.apache.poi.hssf.usermodel.HSSFRow;
 import org.apache.poi.hssf.usermodel.HSSFSheet;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
-import org.apache.poi.openxml4j.opc.OPCPackage;
 import org.apache.poi.poifs.filesystem.POIFSFileSystem;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellType;
@@ -193,8 +192,8 @@ import java.util.List;
 
 	private CaseDatabase loadXls(String fileName) throws IOException {
 
-		XSSFRow row;
-		XSSFCell cell;
+		HSSFRow row;
+		HSSFCell cell;
 
 		int rows = 0, columns = 0, numVariables = 0, index = 0;
 		int[][] cases = null;
@@ -205,11 +204,14 @@ import java.util.List;
 		 * corresponding variable */
 		List<State>[] variableStates;
 
+		//create a POIFSFileSystem object to read the data
+		POIFSFileSystem fs = new POIFSFileSystem(new FileInputStream(fileName));
+
 		// create a workbook out of the input stream
-		XSSFWorkbook wb = new XSSFWorkbook(new FileInputStream(fileName));
+		HSSFWorkbook wb = new HSSFWorkbook(fs);
 
 		// get a reference to the worksheet
-		XSSFSheet sheet = wb.getSheetAt(0);
+		HSSFSheet sheet = wb.getSheetAt(0);
 
 		// number of rows and columns
 		rows = sheet.getPhysicalNumberOfRows();
@@ -322,9 +324,9 @@ import java.util.List;
 		int numCell = 0;
 
 		// create a workbook
-		XSSFWorkbook wb = new XSSFWorkbook();
+		HSSFWorkbook wb = new HSSFWorkbook();
 		// create a sheet
-		XSSFSheet sheet = wb.createSheet("new sheet");
+		HSSFSheet sheet = wb.createSheet("new sheet");
 		// Create a row to put the names of the attributes.
 		Row row = sheet.createRow((short) 0);
 
@@ -333,7 +335,7 @@ import java.util.List;
 			String variableName = variable.getName();
 			// Create a cell and put a value in it.
 			Cell cell = row.createCell(numCell);
-			cell.setCellValue(new XSSFRichTextString(variableName));
+			cell.setCellValue(new HSSFRichTextString(variableName));
 			numCell++;
 		}
 
@@ -350,7 +352,7 @@ import java.util.List;
 				try {
 					numericData = Double.parseDouble(data);
 				} catch (NumberFormatException e) {
-					cell.setCellValue(new XSSFRichTextString(data));
+					cell.setCellValue(new HSSFRichTextString(data));
 					continue;
 				}
 				cell.setCellValue(numericData);
