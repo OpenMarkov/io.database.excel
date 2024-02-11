@@ -128,26 +128,27 @@ import java.util.List;
 						/* EXTERNAL LIBRARY NOTE:
 						 * Apache POI is expected to recover getCellType() on version 4.0.
 						 * When it happens, switch the the three if lines for the commented ones.
+						 *  TODO Manolo> When migrating to Java 17, I have made changes that should be tested.
 						 */
-						// if ((cell == null) || (cell.getCellType() == cell.CELL_TYPE_BLANK))
-						if ((cell == null) || (cell.getCellTypeEnum() == CellType.BLANK))
+						if ((cell == null) || (cell.getCellType() == CellType.BLANK)) {
 							stateName = "?";
-
-							// else if (cell.getCellType() == XSSFCell.CELL_TYPE_STRING) {
-						else if (cell.getCellTypeEnum() == CellType.STRING) {
-							if (cell.getRichStringCellValue().length() == 0)
+						}
+						else if (cell.getCellType() == CellType.STRING) {
+							if (cell.getRichStringCellValue().length() == 0) {
 								stateName = "?";
-							else
+							}
+							else {
 								stateName = cell.getRichStringCellValue().getString();
+							}
 
-							// } else if (cell.getCellType() == XSSFCell.CELL_TYPE_BOOLEAN) {
-						} else if (cell.getCellTypeEnum() == CellType.BOOLEAN) {
+						} else if (cell.getCellType() == CellType.BOOLEAN) {
+
 							stateName = Boolean.toString(cell.getBooleanCellValue());
 						} else {
 							Double doubleValue = cell.getNumericCellValue();
-							stateName = doubleValue == Math.round(doubleValue) ?
-									Integer.toString(doubleValue.intValue()) :
-									Double.toString(doubleValue);
+							stateName = doubleValue == Math.round(doubleValue)
+									? Integer.toString(doubleValue.intValue())
+									: Double.toString(doubleValue);
 						}
 					} catch (Exception e) {
 						throw new IOException("Error reading cell [" + i + "," + j + "]: " + e.getMessage());
@@ -250,19 +251,17 @@ import java.util.List;
 						 * Apache POI is expected to recover getCellType() on version 4.0.
 						 * When it happens, switch the the three if lines for the commented ones.
 						 */
-						// if ((cell == null) || (cell.getCellType() == cell.CELL_TYPE_BLANK))
-						if ((cell == null) || (cell.getCellTypeEnum() == CellType.BLANK))
+						if ((cell == null) || (cell.getCellType() == CellType.BLANK)) {
 							stateName = "?";
+						}
 
-						// else if (cell.getCellType() == HSSFCell.CELL_TYPE_STRING) {
-						else if (cell.getCellTypeEnum() == CellType.STRING) {
+						else if (cell.getCellType() == CellType.STRING) {
 							if (cell.getRichStringCellValue().length() == 0)
 								stateName = "?";
 							else
 								stateName = cell.getRichStringCellValue().getString();
 
-						// } else if (cell.getCellType() == HSSFCell.CELL_TYPE_BOOLEAN) {
-						} else if (cell.getCellTypeEnum() == CellType.BOOLEAN) {
+						} else if (cell.getCellType() == CellType.BOOLEAN) {
 							stateName = Boolean.toString(cell.getBooleanCellValue());
 						} else {
 							Double doubleValue = cell.getNumericCellValue();

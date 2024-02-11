@@ -7,17 +7,20 @@
 
 package org.openmarkov.io.database.excel;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
 import org.openmarkov.core.io.database.CaseDatabase;
 import org.openmarkov.core.model.network.Variable;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.net.URL;
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
 
 public class CSVDataBaseIOTest {
 
@@ -28,7 +31,7 @@ public class CSVDataBaseIOTest {
 	// Attributes
 	private String fileName = "/csv/Cataract-Data2.csv";
 
-	@Before public void setUp() throws Exception {
+	@BeforeAll public void setUp() throws Exception {
 	}
 
 	@Test public void testOpenDBFile() {
