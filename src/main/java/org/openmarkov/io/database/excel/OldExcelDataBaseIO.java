@@ -82,18 +82,18 @@ import java.util.List;
                        * When it happens, switch the the three if lines for the commented ones.
                        */
                       // if ((cell == null) || (cell.getCellType() == cell.CELL_TYPE_BLANK))
-                      if ((cell == null) || (cell.getCellTypeEnum() == CellType.BLANK))
+                      if ((cell == null) || (cell.getCellType() == CellType.BLANK))
                           stateName = "?";
 
                           // else if (cell.getCellType() == HSSFCell.CELL_TYPE_STRING) {
-                      else if (cell.getCellTypeEnum() == CellType.STRING) {
+                      else if (cell.getCellType() == CellType.STRING) {
                           if (cell.getRichStringCellValue().length() == 0)
                               stateName = "?";
                           else
                               stateName = cell.getRichStringCellValue().getString();
 
                           // } else if (cell.getCellType() == HSSFCell.CELL_TYPE_BOOLEAN) {
-                      } else if (cell.getCellTypeEnum() == CellType.BOOLEAN) {
+                      } else if (cell.getCellType() == CellType.BOOLEAN) {
                           stateName = Boolean.toString(cell.getBooleanCellValue());
                       } else {
                           Double doubleValue = cell.getNumericCellValue();

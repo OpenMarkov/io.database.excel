@@ -7,9 +7,7 @@
 
 package org.openmarkov.io.database.excel;
 
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 
 import org.openmarkov.core.io.database.CaseDatabase;
 import org.openmarkov.core.model.network.Variable;
@@ -21,7 +19,7 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.List;
 
-
+@TestInstance(TestInstance.Lifecycle.PER_METHOD)
 public class CSVDataBaseIOTest {
 
 	final private String[] variablesNames = { "id", "cataract", "operation", "success", "sex", "age", "fupDur",
@@ -31,7 +29,7 @@ public class CSVDataBaseIOTest {
 	// Attributes
 	private String fileName = "/csv/Cataract-Data2.csv";
 
-	@BeforeAll public void setUp() throws Exception {
+	@BeforeEach public void setUp() throws Exception {
 	}
 
 	@Test public void testOpenDBFile() {
