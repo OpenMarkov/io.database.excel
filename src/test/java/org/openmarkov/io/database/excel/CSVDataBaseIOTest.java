@@ -11,6 +11,7 @@ import org.junit.jupiter.api.*;
 
 import org.openmarkov.core.io.database.CaseDatabase;
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.test.TestSpeed;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -31,7 +32,8 @@ public class CSVDataBaseIOTest {
 
 	@BeforeEach public void setUp() throws Exception {
 	}
-
+	
+	@Tag(TestSpeed.SLOW)
 	@Test public void testOpenDBFile() {
 		try {
 			CSVDataBaseIO databaseIO = new CSVDataBaseIO();
