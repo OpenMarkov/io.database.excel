@@ -167,8 +167,6 @@ import java.util.Scanner;
 				Variable variable = variables.get(numVariablesMinus1);
 				writer.write(variable.getStateName(database.getCases()[row][numVariablesMinus1]) + "\r\n");
 			}
-		} catch (IOException io) {
-			throw io;
 		} finally {
 			try {
 				writer.close();
@@ -187,7 +185,7 @@ import java.util.Scanner;
 	 *                 save in the database
 	 * @throws java.lang.Exception
 	 */
-	public void save(String fileName, ProbNet probNet, ArrayList<int[]> cases) throws Exception {
+	public void save(String fileName, ProbNet probNet, ArrayList<int[]> cases) throws IOException {
 		int numCases = cases.size();
 		int[][] newCases = new int[numCases][];
 		for (int i = 0; i < newCases.length; i++) {
