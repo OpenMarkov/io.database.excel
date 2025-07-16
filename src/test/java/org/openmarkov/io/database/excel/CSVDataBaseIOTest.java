@@ -32,7 +32,7 @@ public class CSVDataBaseIOTest {
     // Attributes
     private String fileName = "/csv/Cataract-Data2.csv";
     
-    @BeforeEach public void setUp() throws Exception {
+    @BeforeEach public void setUp() {
     }
     
     @Tag(TestSpeed.SLOW)
