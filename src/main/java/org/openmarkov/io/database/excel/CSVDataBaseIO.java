@@ -92,7 +92,7 @@ import java.util.Scanner;
 	 * @throws IOException if the file does not exist or hte file format is not
 	 *                     correct.
 	 */
-	public CaseDatabase load(String fileName) throws IOException {
+	@Override public CaseDatabase load(String fileName) throws IOException {
 		// TODO Solve: This method assumes that 1) ALL the states of every variable are always included in the dataset, 2) All the variables are discrete.
 		// First row contains all the attributes names and the attributes number
 		File file = new File(fileName);
@@ -143,7 +143,7 @@ import java.util.Scanner;
 	 * @param database <code>int[][]</code> examples to save in the database
 	 * @throws IOException IOException
 	 */
-	public void save(String fileName, CaseDatabase database) throws IOException {
+	@Override public void save(String fileName, CaseDatabase database) throws IOException {
 		Writer writer = null;
 		try {
 			writer = new BufferedWriter(new OutputStreamWriter(

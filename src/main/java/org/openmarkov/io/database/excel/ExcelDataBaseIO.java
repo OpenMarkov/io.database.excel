@@ -59,7 +59,7 @@ import java.util.List;
 	 * @throws IOException if the file does not exist or the file format is not
 	 *                     correct.
 	 */
-    @SuppressWarnings({ "unchecked", "static-access" }) public CaseDatabase load(String fileName) throws IOException {
+    @Override @SuppressWarnings({ "unchecked", "static-access" }) public CaseDatabase load(String fileName) throws IOException {
 		Row row;
 		Cell cell;
 		int rows = 0, columns = 0, numVariables = 0, index = 0;
@@ -185,7 +185,7 @@ import java.util.List;
 	 * @param database <code>int[][]</code> examples to save in the database
 	 * @throws IOException IOException
 	 */
-	public void save(String fileName, CaseDatabase database) throws IOException {
+	@Override public void save(String fileName, CaseDatabase database) throws IOException {
 		String data;
 		double numericData = 0;
 		int numCell = 0;
