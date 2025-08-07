@@ -14,6 +14,7 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.xssf.streaming.SXSSFSheet;
 import org.apache.poi.xssf.streaming.SXSSFWorkbook;
 import org.apache.poi.xssf.usermodel.*;
+import org.openmarkov.core.exception.EmptyDatabaseException;
 import org.openmarkov.core.io.database.CaseDatabase;
 import org.openmarkov.core.io.database.CaseDatabaseReader;
 import org.openmarkov.core.io.database.CaseDatabaseWriter;
@@ -60,18 +61,7 @@ import java.util.List;
      *                     correct.
      */
     @Override @SuppressWarnings({"unchecked", "static-access"})
-    public CaseDatabase load(String fileName) throws IOException {
-        Row row;
-        Cell cell;
-        int rows = 0, columns = 0, numVariables = 0, index = 0;
-        int[][] cases = null;
-        String stateName = "";
-        State state;
-        List<String> variableNames = new ArrayList<String>();
-        /* Each field stores an ArrayList with the StateNames of the
-         * corresponding variable */
-        List<State>[] variableStates;
-        
+    public CaseDatabase load(String fileName) throws IOException, EmptyDatabaseException {
         //create a FileInputStream object to read the data
         FileInputStream fs = new FileInputStream(fileName);
         // create a workbook out of the input stream
@@ -80,17 +70,18 @@ import java.util.List;
         XSSFSheet sheet = wb.getSheetAt(0);
         
         // number of rows and columns
-        rows = sheet.getPhysicalNumberOfRows();
+        int rows = sheet.getPhysicalNumberOfRows();
         if (rows == 0) {
-            throw (new IOException("Bad format file: Empty file."));
+            throw new EmptyDatabaseException(fileName);
         }
-        columns = sheet.getRow(0).getPhysicalNumberOfCells();
-        numVariables = columns;
-        cases = new int[rows - 1][columns];
-        variableStates = (ArrayList<State>[]) new ArrayList[columns];
+        int columns = sheet.getRow(0).getPhysicalNumberOfCells();
+        int numVariables = columns;
+        int[][] cases = new int[rows - 1][columns];
+        List<State>[] variableStates = (ArrayList<State>[]) new ArrayList[columns];
         
         // the first row contains the names of the variables
-        row = sheet.getRow(0);
+        Row row = sheet.getRow(0);
+        List<String> variableNames = new ArrayList<>();
         for (int i = 0; i < columns; i++) {
             variableNames.add(row.getCell(i).getRichStringCellValue().getString());
             variableStates[i] = new ArrayList<State>();
@@ -101,13 +92,15 @@ import java.util.List;
         // is the row index of the excel datasheet. (IT'S THE OTHER WAY)
         // A cell contains the StateName index corresponding to
         // the String in the excel file cell
+        String stateName = "";
+        int index;
         for (int i = 1; i < rows; i++) {
             row = sheet.getRow(i);
             if (row != null) {
                 columns = row.getPhysicalNumberOfCells();
                 for (int j = 0; j < numVariables; j++) {
                     
-                    cell = row.getCell(j);
+                    Cell cell = row.getCell(j);
                     /*
                      * we can have a string or an integer. If we have an absent
                      * value, cell is null
@@ -137,7 +130,7 @@ import java.util.List;
                     }
                     
                     
-                    state = new State(stateName);
+                    State state = new State(stateName);
                     index = variableStates[j].indexOf(state);
                     if (index == -1) {
                         variableStates[j].add(state);
@@ -183,8 +176,6 @@ import java.util.List;
      * @throws IOException IOException
      */
     @Override public void save(String fileName, CaseDatabase database) throws IOException {
-        String data;
-        double numericData = 0;
         int numCell = 0;
         
         // create a workbook
@@ -205,12 +196,13 @@ import java.util.List;
         
         /* Cases */
         int[][] cases = database.getCases();
+        double numericData = 0;
         for (int i = 0; i < cases.length; i++) {
             row = sheet.createRow((short) i + 1);
             for (int j = 0; j < cases[i].length; j++) {
                 // Create a cell and put a value in it.
                 Cell cell = row.createCell(j);
-                data = database.getVariables().get(j).getStates()[cases[i][j]].getName();
+                String data = database.getVariables().get(j).getStates()[cases[i][j]].getName();
                 if (data.equals("?"))
                     continue;
                 try {

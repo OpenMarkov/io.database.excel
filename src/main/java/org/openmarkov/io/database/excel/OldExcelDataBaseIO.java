@@ -5,6 +5,7 @@ import org.apache.poi.poifs.filesystem.POIFSFileSystem;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.Row;
+import org.openmarkov.core.exception.EmptyDatabaseException;
 import org.openmarkov.core.io.database.CaseDatabase;
 import org.openmarkov.core.io.database.plugin.CaseDatabaseFormat;
 import org.openmarkov.core.model.network.*;
@@ -21,7 +22,7 @@ import java.util.List;
         extends ExcelDataBaseIO {
     
     @Override
-    public CaseDatabase load(String fileName) throws IOException {
+    public CaseDatabase load(String fileName) throws IOException, EmptyDatabaseException {
         
         HSSFRow row;
         HSSFCell cell;
@@ -47,7 +48,7 @@ import java.util.List;
         // number of rows and columns
         rows = sheet.getPhysicalNumberOfRows();
         if (rows == 0) {
-            throw (new IOException("Bad format file: Empty file."));
+            throw new EmptyDatabaseException(fileName);
         }
         columns = sheet.getRow(0).getPhysicalNumberOfCells();
         numVariables = columns;

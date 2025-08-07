@@ -11,6 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
+import org.openmarkov.core.exception.EmptyDatabaseException;
 import org.openmarkov.core.io.database.CaseDatabase;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.test.TestSpeed;
@@ -36,7 +37,7 @@ public class CSVDataBaseIOTest {
     }
     
     @Tag(TestSpeed.SLOW)
-    @Test public void testOpenDBFile() throws IOException {
+    @Test public void testOpenDBFile() throws EmptyDatabaseException, java.io.FileNotFoundException {
         CSVDataBaseIO databaseIO = new CSVDataBaseIO();
         URL file = getClass().getResource(fileName);
         CaseDatabase database = databaseIO.load(file.getFile());

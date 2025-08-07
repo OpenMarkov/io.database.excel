@@ -7,6 +7,7 @@
 
 package org.openmarkov.io.database.excel;
 
+import org.openmarkov.core.exception.EmptyDatabaseException;
 import org.openmarkov.core.io.database.CaseDatabase;
 import org.openmarkov.core.io.database.CaseDatabaseReader;
 import org.openmarkov.core.io.database.CaseDatabaseWriter;
@@ -92,20 +93,18 @@ import java.util.Scanner;
 	 * @throws IOException if the file does not exist or hte file format is not
 	 *                     correct.
 	 */
-	@Override public CaseDatabase load(String fileName) throws IOException {
+	@Override public CaseDatabase load(String fileName) throws EmptyDatabaseException, FileNotFoundException {
 		// TODO Solve: This method assumes that 1) ALL the states of every variable are always included in the dataset, 2) All the variables are discrete.
 		// First row contains all the attributes names and the attributes number
 		File file = new File(fileName);
 		Scanner scanner = new Scanner(file);
 		// first use a Scanner to get each line
-		List<String> variablesNames;
-		if (scanner.hasNextLine()) {
-			variablesNames = getVariableNames(scanner.nextLine());
-		} else {
-			scanner.close();
-			throw new IOException("Bad format csv file: Empty file.");
+        if (!scanner.hasNextLine()) {
+            scanner.close();
+            throw new EmptyDatabaseException(fileName);
 		}
-		int numColumns = variablesNames.size();
+        List<String> variablesNames = getVariableNames(scanner.nextLine());
+        int numColumns = variablesNames.size();
 		List<List<String>> variablesStatesNames = new ArrayList<>(numColumns);
 		for (int i = 0; i < numColumns; i++) {
 			variablesStatesNames.add(new ArrayList<String>());
@@ -200,17 +199,13 @@ import java.util.Scanner;
 	 * @param firstLine <code>String</code>
 	 * @return Variables list. <code>ArrayList</code> of <code>String</code>
 	 */
-	private ArrayList<String> getVariableNames(String firstLine) throws IOException {
+	private ArrayList<String> getVariableNames(String firstLine) {
 		ArrayList<String> variableNames = new ArrayList<String>();
 		// Use a second Scanner to parse the content of each line
 		Scanner scanner = new Scanner(firstLine);
 		scanner.useDelimiter("[,;]");
 		while (scanner.hasNext()) {
 			variableNames.add(scanner.next());
-		}
-		if (variableNames.size() == 0) {
-			scanner.close();
-			throw new IOException("Empty of invalid first line in csv file.");
 		}
 		scanner.close();
 		return variableNames;
