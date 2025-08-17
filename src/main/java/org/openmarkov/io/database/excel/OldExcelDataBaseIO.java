@@ -127,7 +127,7 @@ import java.util.List;
             infoNode.put("CoordinateY", "0");
             infoNode.put("UseDefaultStates", "false");
             State[] aux = new State[1];
-            Variable variable = new Variable(variableName, (State[]) variableStates[i].toArray(aux));
+            Variable variable = new Variable(variableName, variableStates[i].toArray(aux));
             Node node = probNet.addNode(variable, NodeType.CHANCE);
             node.additionalProperties = infoNode;
             infoNode.put("Name", variableName);
