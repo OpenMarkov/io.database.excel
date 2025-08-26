@@ -20,6 +20,7 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
 
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -51,8 +52,8 @@ import java.util.Scanner;
 
 	/**
 	 * Returns a bayesian network with a list of variables:
-	 * <code>ProbNet</code> with a
-	 * <code>openmarkov.networks.constraints.compound.BNConstraint</code>.
+     * {@code ProbNet} with a
+     * {@code openmarkov.networks.constraints.compound.BNConstraint}.
 	 */
 	public static ProbNet getBayesNetVariables(String fileName, List<String> variablesNames,
 			List<List<String>> variablesStatesNames) {
@@ -87,9 +88,9 @@ import java.util.Scanner;
 	 * building the variables and states dinamically while reading, and
 	 * returning the cases on the database.
 	 *
-	 * @param fileName <code>String</code> with the name of the
+     * @param fileName {@code String} with the name of the
 	 *                 file where the network is saved.
-	 * @return <code>CaseDatabase</code> with the cases in the database.
+     * @return {@code CaseDatabase} with the cases in the database.
 	 * @throws IOException if the file does not exist or hte file format is not
 	 *                     correct.
 	 */
@@ -138,49 +139,40 @@ import java.util.Scanner;
 	/**
 	 * This method writes a CSV database file
 	 *
-	 * @param fileName <code>String</code> path to the resulting .csv file
-	 * @param database <code>int[][]</code> examples to save in the database
+     * @param fileName {@code String} path to the resulting .csv file
+     * @param database {@code int[][]} examples to save in the database
 	 * @throws IOException IOException
 	 */
 	@Override public void save(String fileName, CaseDatabase database) throws IOException {
-		Writer writer = null;
-		try {
-			writer = new BufferedWriter(new OutputStreamWriter(
-					new FileOutputStream(fileName), "UTF-8"));
-
-			// Resource to write text file
+        try (Writer writer = new BufferedWriter(new OutputStreamWriter(
+                new FileOutputStream(fileName), StandardCharsets.UTF_8))) {
+            // Resource to write text file
 //			FileOutputStream fileOut = new FileOutputStream(fileName);
 //			writer = new OutputStreamWriter(fileOut);
-			// Write the first line with the variables names
-			List<Variable> variables = database.getVariables();
-			int numVariablesMinus1 = variables.size() - 1;
-			for (int i = 0; i < numVariablesMinus1; i++) {
-				writer.write(variables.get(i).getName() + ",");
-			}
-			writer.write(variables.get(numVariablesMinus1).getName() + "\r\n");
-			for (int row = 0; row < database.getCases().length; row++) {
-				for (int column = 0; column < numVariablesMinus1; column++) {
-					Variable variable = variables.get(column);
-					writer.write(variable.getStateName(database.getCases()[row][column]) + ",");
-				}
-				Variable variable = variables.get(numVariablesMinus1);
-				writer.write(variable.getStateName(database.getCases()[row][numVariablesMinus1]) + "\r\n");
-			}
-		} finally {
-			try {
-				writer.close();
-			} catch (IOException e) {
-				e.printStackTrace();
-			}
-		}
+            // Write the first line with the variables names
+            List<Variable> variables = database.getVariables();
+            int numVariablesMinus1 = variables.size() - 1;
+            for (int i = 0; i < numVariablesMinus1; i++) {
+                writer.write(variables.get(i).getName() + ",");
+            }
+            writer.write(variables.get(numVariablesMinus1).getName() + "\r\n");
+            for (int row = 0; row < database.getCases().length; row++) {
+                for (int column = 0; column < numVariablesMinus1; column++) {
+                    Variable variable = variables.get(column);
+                    writer.write(variable.getStateName(database.getCases()[row][column]) + ",");
+                }
+                Variable variable = variables.get(numVariablesMinus1);
+                writer.write(variable.getStateName(database.getCases()[row][numVariablesMinus1]) + "\r\n");
+            }
+        }
 	}
 
 	/**
 	 * This method writes a CSV database file
 	 *
-	 * @param fileName <code>String</code> path to the resulting .csv file
-	 * @param probNet  <code>ProbNet</code> contains the list of variables
-	 * @param cases    <code>ArrayList</code> of <code>int[]</code> examples to
+     * @param fileName {@code String} path to the resulting .csv file
+     * @param probNet  {@code ProbNet} contains the list of variables
+     * @param cases    {@code ArrayList} of {@code int[]} examples to
 	 *                 save in the database
 	 * @throws java.lang.Exception
 	 */
@@ -196,10 +188,10 @@ import java.util.Scanner;
 	/**
 	 * Reads the first line of a 'csv' file where is stored the variable list.
 	 *
-	 * @param firstLine <code>String</code>
-	 * @return Variables list. <code>ArrayList</code> of <code>String</code>
+     * @param firstLine {@code String}
+     * @return Variables list. {@code ArrayList} of {@code String}
 	 */
-	private ArrayList<String> getVariableNames(String firstLine) {
+    private static ArrayList<String> getVariableNames(String firstLine) {
 		ArrayList<String> variableNames = new ArrayList<String>();
 		// Use a second Scanner to parse the content of each line
 		Scanner scanner = new Scanner(firstLine);
@@ -215,15 +207,15 @@ import java.util.Scanner;
 	 * Reads a data line of a 'csv' file.
 	 *
 	 * @param variablesStatesNames
-	 * @param line                 Data to be parsed. <code>String</code>
+     * @param line                 Data to be parsed. {@code String}
 	 * @param variablesStates      Current states of variables that can be updated
-	 *                             if appears new ones. <code>ArrayList</code> of <code>HashSet</code> of
-	 *                             <code>String</code>.
+     *                             if appears new ones. {@code ArrayList} of {@code HashSet} of
+     *                             {@code String}.
 	 * @return A data line, each cell contains the state number readed.
-	 * <code>Integer[]</code>.
+     * {@code Integer[]}.
 	 */
-	private int[] getDataLine(String line, List<Map<String, Integer>> variablesStates,
-			List<List<String>> variablesStatesNames) {
+    private static int[] getDataLine(String line, List<Map<String, Integer>> variablesStates,
+                                     List<List<String>> variablesStatesNames) {
 		int[] statesLines = new int[variablesStates.size()];
 		Scanner scanner = new Scanner(line);
 		scanner.useDelimiter("[,;]");

@@ -31,7 +31,6 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 
@@ -54,9 +53,11 @@ import java.util.List;
      * building the variables and states dinamically while reading, and
      * returning the cases on the database.
      *
-     * @param fileName <code>String</code> with the name of the
+     * @param fileName {@code String} with the name of the
      *                 file where the network is saved.
-     * @return <code>int[][]</code> matrix with the cases in the database.
+     *
+     * @return {@code int[][]} matrix with the cases in the database.
+     *
      * @throws IOException if the file does not exist or the file format is not
      *                     correct.
      */
@@ -64,115 +65,119 @@ import java.util.List;
     public CaseDatabase load(String fileName) throws IOException, EmptyDatabaseException {
         //create a FileInputStream object to read the data
         FileInputStream fs = new FileInputStream(fileName);
-        // create a workbook out of the input stream
-        XSSFWorkbook wb = new XSSFWorkbook(fs);
-        // get a reference to the worksheet
-        XSSFSheet sheet = wb.getSheetAt(0);
-        
-        // number of rows and columns
-        int rows = sheet.getPhysicalNumberOfRows();
-        if (rows == 0) {
-            throw new EmptyDatabaseException(fileName);
-        }
-        int columns = sheet.getRow(0).getPhysicalNumberOfCells();
-        int numVariables = columns;
-        int[][] cases = new int[rows - 1][columns];
-        List<State>[] variableStates = (ArrayList<State>[]) new ArrayList[columns];
-        
-        // the first row contains the names of the variables
-        Row row = sheet.getRow(0);
-        List<String> variableNames = new ArrayList<>();
-        for (int i = 0; i < columns; i++) {
-            variableNames.add(row.getCell(i).getRichStringCellValue().getString());
-            variableStates[i] = new ArrayList<State>();
-        }
-        
-        // Gets a int[][] variable that represents the excel file.
-        // The first coordinate is the variable index and the second
-        // is the row index of the excel datasheet. (IT'S THE OTHER WAY)
-        // A cell contains the StateName index corresponding to
-        // the String in the excel file cell
-        String stateName = "";
-        int index;
-        for (int i = 1; i < rows; i++) {
-            row = sheet.getRow(i);
-            if (row != null) {
-                columns = row.getPhysicalNumberOfCells();
-                for (int j = 0; j < numVariables; j++) {
-                    
-                    Cell cell = row.getCell(j);
-                    /*
-                     * we can have a string or an integer. If we have an absent
-                     * value, cell is null
-                     */
-                    /* EXTERNAL LIBRARY NOTE:
-                     * Apache POI is expected to recover getCellType() on version 4.0.
-                     * When it happens, switch the the three if lines for the commented ones.
-                     *  TODO Manolo> When migrating to Java 17, I have made changes that should be tested.
-                     */
-                    if ((cell == null) || (cell.getCellType() == CellType.BLANK)) {
-                        stateName = "?";
-                    } else if (cell.getCellType() == CellType.STRING) {
-                        if (cell.getRichStringCellValue().length() == 0) {
+        try (
+                // create a workbook out of the input stream
+                XSSFWorkbook wb = new XSSFWorkbook(fs);
+        ) {
+            // get a reference to the worksheet
+            XSSFSheet sheet = wb.getSheetAt(0);
+            
+            // number of rows and columns
+            int rows = sheet.getPhysicalNumberOfRows();
+            if (rows == 0) {
+                throw new EmptyDatabaseException(fileName);
+            }
+            int columns = sheet.getRow(0).getPhysicalNumberOfCells();
+            int numVariables = columns;
+            int[][] cases = new int[rows - 1][columns];
+            List<State>[] variableStates = (ArrayList<State>[]) new ArrayList[columns];
+            
+            // the first row contains the names of the variables
+            Row row = sheet.getRow(0);
+            List<String> variableNames = new ArrayList<>();
+            for (int i = 0; i < columns; i++) {
+                variableNames.add(row.getCell(i).getRichStringCellValue().getString());
+                variableStates[i] = new ArrayList<State>();
+            }
+            
+            // Gets a int[][] variable that represents the excel file.
+            // The first coordinate is the variable index and the second
+            // is the row index of the excel datasheet. (IT'S THE OTHER WAY)
+            // A cell contains the StateName index corresponding to
+            // the String in the excel file cell
+            String stateName;
+            int index;
+            for (int i = 1; i < rows; i++) {
+                row = sheet.getRow(i);
+                if (row != null) {
+                    row.getPhysicalNumberOfCells();
+                    for (int j = 0; j < numVariables; j++) {
+                        
+                        Cell cell = row.getCell(j);
+                        /*
+                         * we can have a string or an integer. If we have an absent
+                         * value, cell is null
+                         */
+                        /* EXTERNAL LIBRARY NOTE:
+                         * Apache POI is expected to recover getCellType() on version 4.0.
+                         * When it happens, switch the the three if lines for the commented ones.
+                         *  TODO Manolo> When migrating to Java 17, I have made changes that should be tested.
+                         */
+                        if ((cell == null) || (cell.getCellType() == CellType.BLANK)) {
                             stateName = "?";
+                        } else if (cell.getCellType() == CellType.STRING) {
+                            if (cell.getRichStringCellValue().length() == 0) {
+                                stateName = "?";
+                            } else {
+                                stateName = cell.getRichStringCellValue().getString();
+                            }
+                            
+                        } else if (cell.getCellType() == CellType.BOOLEAN) {
+                            
+                            stateName = Boolean.toString(cell.getBooleanCellValue());
                         } else {
-                            stateName = cell.getRichStringCellValue().getString();
+                            double doubleValue = cell.getNumericCellValue();
+                            stateName = doubleValue == Math.round(doubleValue)
+                                    ? Integer.toString((int) doubleValue)
+                                    : Double.toString(doubleValue);
                         }
                         
-                    } else if (cell.getCellType() == CellType.BOOLEAN) {
                         
-                        stateName = Boolean.toString(cell.getBooleanCellValue());
-                    } else {
-                        Double doubleValue = cell.getNumericCellValue();
-                        stateName = doubleValue == Math.round(doubleValue)
-                                ? Integer.toString(doubleValue.intValue())
-                                : Double.toString(doubleValue);
-                    }
-                    
-                    
-                    State state = new State(stateName);
-                    index = variableStates[j].indexOf(state);
-                    if (index == -1) {
-                        variableStates[j].add(state);
+                        State state = new State(stateName);
                         index = variableStates[j].indexOf(state);
+                        if (index == -1) {
+                            variableStates[j].add(state);
+                            index = variableStates[j].indexOf(state);
+                        }
+                        cases[i - 1][j] = index;
                     }
-                    cases[i - 1][j] = index;
                 }
             }
+            
+            /* Creation of the probNet. The probNet only contains variables but
+             * no links. */
+            ProbNet probNet = new ProbNet(BayesianNetworkType.getUniqueInstance());
+            LinkedHashMap<String, String> ioNet = new LinkedHashMap<String, String>();
+            ioNet.put("Name", fileName);
+            int i = 0;
+            for (String variableName : variableNames) {
+                LinkedHashMap<String, String> infoNode = new LinkedHashMap<String, String>();
+                infoNode.put("Title", variableName);
+                infoNode.put("NodeType", NodeType.CHANCE.name());
+                infoNode.put("TypeOfVariable", VariableType.FINITE_STATES.name());
+                infoNode.put("CoordinateX", "0");
+                infoNode.put("CoordinateY", "0");
+                infoNode.put("UseDefaultStates", "false");
+                State[] aux = new State[1];
+                Variable variable = new Variable(variableName, variableStates[i].toArray(aux));
+                Node node = probNet.addNode(variable, NodeType.CHANCE);
+                node.additionalProperties = infoNode;
+                infoNode.put("Name", variableName);
+                i++;
+            }
+            probNet.additionalProperties = ioNet;
+            
+            return new CaseDatabase(probNet.getVariables(), cases);
         }
-        
-        /* Creation of the probNet. The probNet only contains variables but
-         * no links. */
-        ProbNet probNet = new ProbNet(BayesianNetworkType.getUniqueInstance());
-        LinkedHashMap<String, String> ioNet = new LinkedHashMap<String, String>();
-        ioNet.put("Name", fileName);
-        int i = 0;
-        for (String variableName : variableNames) {
-            LinkedHashMap<String, String> infoNode = new LinkedHashMap<String, String>();
-            infoNode.put("Title", variableName);
-            infoNode.put("NodeType", NodeType.CHANCE.name());
-            infoNode.put("TypeOfVariable", VariableType.FINITE_STATES.name());
-            infoNode.put("CoordinateX", "0");
-            infoNode.put("CoordinateY", "0");
-            infoNode.put("UseDefaultStates", "false");
-            State[] aux = new State[1];
-            Variable variable = new Variable(variableName, variableStates[i].toArray(aux));
-            Node node = probNet.addNode(variable, NodeType.CHANCE);
-            node.additionalProperties = infoNode;
-            infoNode.put("Name", variableName);
-            i++;
-        }
-        probNet.additionalProperties = ioNet;
-        
-        return new CaseDatabase(probNet.getVariables(), cases);
     }
     
     
     /**
      * This method writes an Excel database file in xlsx format
      *
-     * @param fileName <code>String</code> path to the resulting .xlsx file
-     * @param database <code>int[][]</code> examples to save in the database
+     * @param fileName {@code String} path to the resulting .xlsx file
+     * @param database {@code int[][]} examples to save in the database
+     *
      * @throws IOException IOException
      */
     @Override public void save(String fileName, CaseDatabase database) throws IOException {
@@ -183,7 +188,7 @@ import java.util.List;
         // create a sheet
         SXSSFSheet sheet = wb.createSheet("new sheet");
         // Create a row to put the names of the attributes.
-        Row row = sheet.createRow((short) 0);
+        Row row = sheet.createRow(0);
         
         /* Attributes */
         for (Variable variable : database.getVariables()) {
@@ -196,7 +201,7 @@ import java.util.List;
         
         /* Cases */
         int[][] cases = database.getCases();
-        double numericData = 0;
+        double numericData;
         for (int i = 0; i < cases.length; i++) {
             row = sheet.createRow((short) i + 1);
             for (int j = 0; j < cases[i].length; j++) {
