@@ -14,9 +14,8 @@ import org.junit.jupiter.api.TestInstance;
 import org.openmarkov.core.exception.EmptyDatabaseException;
 import org.openmarkov.core.io.database.CaseDatabase;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.test.TestSpeed;
+import org.openmarkov.core.testTags.TestSpeed;
 
-import java.io.IOException;
 import java.net.URL;
 import java.util.List;
 
