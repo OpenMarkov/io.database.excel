@@ -23,18 +23,8 @@ import java.util.List;
     
     @Override
     public CaseDatabase load(String fileName) throws IOException, EmptyDatabaseException {
-        
-        HSSFRow row;
-        HSSFCell cell;
-        
-        int rows, columns, numVariables, index;
-        int[][] cases;
-        String stateName;
-        State state;
-        List<String> variableNames = new ArrayList<String>();
         /* Each field stores an ArrayList with the StateNames of the
          * corresponding variable */
-        List<State>[] variableStates;
         
         //create a POIFSFileSystem object to read the data
         POIFSFileSystem fs = new POIFSFileSystem(new FileInputStream(fileName));
@@ -47,18 +37,18 @@ import java.util.List;
             HSSFSheet sheet = wb.getSheetAt(0);
             
             // number of rows and columns
-            rows = sheet.getPhysicalNumberOfRows();
+            int rows = sheet.getPhysicalNumberOfRows();
             if (rows == 0) {
                 throw new EmptyDatabaseException(fileName);
             }
-            columns = sheet.getRow(0).getPhysicalNumberOfCells();
-            numVariables = columns;
-            cases = new int[rows - 1][columns];
-            variableStates = (ArrayList<State>[]) new ArrayList[columns];
+            int numVariables = sheet.getRow(0).getPhysicalNumberOfCells();
+            int[][] cases = new int[rows - 1][numVariables];
+            List<State>[] variableStates = (ArrayList<State>[]) new ArrayList[numVariables];
             
             // the first row contains the names of the variables
-            row = sheet.getRow(0);
-            for (int i = 0; i < columns; i++) {
+            HSSFRow row = sheet.getRow(0);
+            List<String> variableNames = new ArrayList<String>();
+            for (int i = 0; i < numVariables; i++) {
                 variableNames.add(row.getCell(i).getRichStringCellValue().getString());
                 variableStates[i] = new ArrayList<State>();
             }
@@ -72,7 +62,7 @@ import java.util.List;
                 row = sheet.getRow(i);
                 if (row != null) {
                     for (int j = 0; j < numVariables; j++) {
-                        cell = row.getCell(j);
+                        HSSFCell cell = row.getCell(j);
                         /*
                          * we can have a string or an integer. If we have an absent
                          * value, cell is null
@@ -82,6 +72,7 @@ import java.util.List;
                          * When it happens, switch the the three if lines for the commented ones.
                          */
                         // if ((cell == null) || (cell.getCellType() == cell.CELL_TYPE_BLANK))
+                        String stateName;
                         if ((cell == null) || (cell.getCellType() == CellType.BLANK))
                             stateName = "?";
                             
@@ -101,13 +92,7 @@ import java.util.List;
                                     Integer.toString((int) doubleValue) :
                                     Double.toString(doubleValue);
                         }
-                        state = new State(stateName);
-                        index = variableStates[j].indexOf(state);
-                        if (index == -1) {
-                            variableStates[j].add(state);
-                            index = variableStates[j].indexOf(state);
-                        }
-                        cases[i - 1][j] = index;
+                        cases[i - 1][j] = findVariableStateIndexOrCreate(variableStates[j], stateName);
                     }
                 }
             }
@@ -138,10 +123,18 @@ import java.util.List;
         }
     }
     
+    private int findVariableStateIndexOrCreate(List<State> variableStates, String stateName) {
+        for (int index = 0; index < variableStates.size(); index++) {
+            if (variableStates.get(index).getName().equals(stateName)) {
+                return index;
+            }
+        }
+        variableStates.add(new State(stateName));
+        return variableStates.size() - 1;
+    }
+    
     @Override
     public void save(String fileName, CaseDatabase database) throws IOException {
-        String data;
-        double numericData;
         int numCell = 0;
         
         // create a workbook
@@ -167,9 +160,10 @@ import java.util.List;
             for (int j = 0; j < cases[i].length; j++) {
                 // Create a cell and put a value in it.
                 Cell cell = row.createCell(j);
-                data = database.getVariables().get(j).getStates()[cases[i][j]].getName();
+                String data = database.getVariables().get(j).getStates()[cases[i][j]].getName();
                 if (data.equals("?"))
                     continue;
+                double numericData;
                 try {
                     numericData = Double.parseDouble(data);
                 } catch (NumberFormatException e) {

@@ -77,15 +77,13 @@ import java.util.List;
             if (rows == 0) {
                 throw new EmptyDatabaseException(fileName);
             }
-            int columns = sheet.getRow(0).getPhysicalNumberOfCells();
-            int numVariables = columns;
-            int[][] cases = new int[rows - 1][columns];
-            List<State>[] variableStates = (ArrayList<State>[]) new ArrayList[columns];
+            int numVariables = sheet.getRow(0).getPhysicalNumberOfCells();
+            List<State>[] variableStates = (ArrayList<State>[]) new ArrayList[numVariables];
             
             // the first row contains the names of the variables
             Row row = sheet.getRow(0);
             List<String> variableNames = new ArrayList<>();
-            for (int i = 0; i < columns; i++) {
+            for (int i = 0; i < numVariables; i++) {
                 variableNames.add(row.getCell(i).getRichStringCellValue().getString());
                 variableStates[i] = new ArrayList<State>();
             }
@@ -95,8 +93,7 @@ import java.util.List;
             // is the row index of the excel datasheet. (IT'S THE OTHER WAY)
             // A cell contains the StateName index corresponding to
             // the String in the excel file cell
-            String stateName;
-            int index;
+            int[][] cases = new int[rows - 1][numVariables];
             for (int i = 1; i < rows; i++) {
                 row = sheet.getRow(i);
                 if (row != null) {
@@ -113,6 +110,7 @@ import java.util.List;
                          * When it happens, switch the the three if lines for the commented ones.
                          *  TODO Manolo> When migrating to Java 17, I have made changes that should be tested.
                          */
+                        String stateName;
                         if ((cell == null) || (cell.getCellType() == CellType.BLANK)) {
                             stateName = "?";
                         } else if (cell.getCellType() == CellType.STRING) {
@@ -131,15 +129,7 @@ import java.util.List;
                                     ? Integer.toString((int) doubleValue)
                                     : Double.toString(doubleValue);
                         }
-                        
-                        
-                        State state = new State(stateName);
-                        index = variableStates[j].indexOf(state);
-                        if (index == -1) {
-                            variableStates[j].add(state);
-                            index = variableStates[j].indexOf(state);
-                        }
-                        cases[i - 1][j] = index;
+                        cases[i - 1][j] = findVariableStateIndexOrCreate(variableStates[j], stateName);
                     }
                 }
             }
@@ -171,6 +161,15 @@ import java.util.List;
         }
     }
     
+    private int findVariableStateIndexOrCreate(List<State> variableStates, String stateName) {
+        for (int index = 0; index < variableStates.size(); index++) {
+            if (variableStates.get(index).getName().equals(stateName)) {
+                return index;
+            }
+        }
+        variableStates.add(new State(stateName));
+        return variableStates.size() - 1;
+    }
     
     /**
      * This method writes an Excel database file in xlsx format
@@ -201,7 +200,6 @@ import java.util.List;
         
         /* Cases */
         int[][] cases = database.getCases();
-        double numericData;
         for (int i = 0; i < cases.length; i++) {
             row = sheet.createRow((short) i + 1);
             for (int j = 0; j < cases[i].length; j++) {
@@ -210,6 +208,7 @@ import java.util.List;
                 String data = database.getVariables().get(j).getStates()[cases[i][j]].getName();
                 if (data.equals("?"))
                     continue;
+                double numericData;
                 try {
                     numericData = Double.parseDouble(data);
                 } catch (NumberFormatException e) {
