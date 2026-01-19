@@ -16,6 +16,7 @@ import org.openmarkov.core.io.database.CaseDatabase;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.testTags.TestSpeed;
 
+import java.io.File;
 import java.net.URL;
 import java.util.List;
 
@@ -39,7 +40,7 @@ public class CSVDataBaseIOTest {
     @Test public void testOpenDBFile() throws EmptyDatabaseException, java.io.FileNotFoundException {
         CSVDataBaseIO databaseIO = new CSVDataBaseIO();
         URL file = getClass().getResource(fileName);
-        CaseDatabase database = databaseIO.load(file.getFile());
+        CaseDatabase database = databaseIO.load(new File(file.getFile()));
         List<Variable> variables = database.getVariables();
         // test number of variables
         assertEquals(variablesNames.length, variables.size());

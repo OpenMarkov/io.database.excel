@@ -14,6 +14,7 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.xssf.streaming.SXSSFSheet;
 import org.apache.poi.xssf.streaming.SXSSFWorkbook;
 import org.apache.poi.xssf.usermodel.*;
+import org.jetbrains.annotations.NotNull;
 import org.openmarkov.core.exception.EmptyDatabaseException;
 import org.openmarkov.core.io.database.CaseDatabase;
 import org.openmarkov.core.io.database.CaseDatabaseReader;
@@ -27,6 +28,7 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
 
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -53,18 +55,15 @@ import java.util.List;
      * building the variables and states dinamically while reading, and
      * returning the cases on the database.
      *
-     * @param fileName {@code String} with the name of the
-     *                 file where the network is saved.
-     *
      * @return {@code int[][]} matrix with the cases in the database.
      *
      * @throws IOException if the file does not exist or the file format is not
      *                     correct.
      */
     @Override @SuppressWarnings({"unchecked", "static-access"})
-    public CaseDatabase load(String fileName) throws IOException, EmptyDatabaseException {
+    public @NotNull CaseDatabase load(File file) throws IOException, EmptyDatabaseException {
         //create a FileInputStream object to read the data
-        FileInputStream fs = new FileInputStream(fileName);
+        FileInputStream fs = new FileInputStream(file);
         try (
                 // create a workbook out of the input stream
                 XSSFWorkbook wb = new XSSFWorkbook(fs);
@@ -75,7 +74,7 @@ import java.util.List;
             // number of rows and columns
             int rows = sheet.getPhysicalNumberOfRows();
             if (rows == 0) {
-                throw new EmptyDatabaseException(fileName);
+                throw new EmptyDatabaseException(file.getName());
             }
             int numVariables = sheet.getRow(0).getPhysicalNumberOfCells();
             List<State>[] variableStates = (ArrayList<State>[]) new ArrayList[numVariables];
@@ -138,7 +137,7 @@ import java.util.List;
              * no links. */
             ProbNet probNet = new ProbNet(BayesianNetworkType.getUniqueInstance());
             LinkedHashMap<String, String> ioNet = new LinkedHashMap<String, String>();
-            ioNet.put("Name", fileName);
+            ioNet.put("Name", file.getName());
             int i = 0;
             for (String variableName : variableNames) {
                 LinkedHashMap<String, String> infoNode = new LinkedHashMap<String, String>();
@@ -171,15 +170,7 @@ import java.util.List;
         return variableStates.size() - 1;
     }
     
-    /**
-     * This method writes an Excel database file in xlsx format
-     *
-     * @param fileName {@code String} path to the resulting .xlsx file
-     * @param database {@code int[][]} examples to save in the database
-     *
-     * @throws IOException IOException
-     */
-    @Override public void save(String fileName, CaseDatabase database) throws IOException {
+    @Override public void save(File file, CaseDatabase database) throws IOException {
         int numCell = 0;
         
         // create a workbook
@@ -220,7 +211,7 @@ import java.util.List;
         }
         
         // Write the output to a file
-        FileOutputStream fileOut = new FileOutputStream(fileName);
+        FileOutputStream fileOut = new FileOutputStream(file);
         wb.write(fileOut);
         fileOut.close();
     }
