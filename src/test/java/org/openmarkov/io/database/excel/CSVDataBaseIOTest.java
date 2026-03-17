@@ -56,12 +56,12 @@ public class CSVDataBaseIOTest {
             }
             assertTrue(nameContained);
         }
-        // test values
+        // test values (check state names, not raw indices, to be independent of state ordering)
         int[][] data = database.getCases();
-        assertEquals(1, data[1][0]);
-        assertEquals(12, data[12][0]);
-        assertEquals(19, data[19][0]);
-        assertEquals(0, data[2][1]);
+        assertEquals("2",   variables.get(0).getStateName(data[1][0]));
+        assertEquals("114", variables.get(0).getStateName(data[12][0]));
+        assertEquals("377", variables.get(0).getStateName(data[19][0]));
+        assertEquals("0",   variables.get(1).getStateName(data[2][1]));
         
     }
     
