@@ -23,6 +23,7 @@ import org.openmarkov.core.model.network.type.BayesianNetworkType;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -120,6 +121,25 @@ import java.util.Scanner;
             numRows++;
         }
         scanner.close(); // ensure the underlying stream is always closed
+        // Sort states alphabetically and remap case indices
+        List<int[]> remappings = new ArrayList<>(numColumns);
+        for (int i = 0; i < numColumns; i++) {
+            List<String> stateNames = variablesStatesNames.get(i);
+            List<String> sortedNames = new ArrayList<>(stateNames);
+            Collections.sort(sortedNames);
+            int[] remap = new int[stateNames.size()];
+            for (int oldIdx = 0; oldIdx < stateNames.size(); oldIdx++) {
+                remap[oldIdx] = sortedNames.indexOf(stateNames.get(oldIdx));
+            }
+            remappings.add(remap);
+            stateNames.clear();
+            stateNames.addAll(sortedNames);
+        }
+        for (int[] row : data) {
+            for (int j = 0; j < numColumns; j++) {
+                row[j] = remappings.get(j)[row[j]];
+            }
+        }
         /*
          * Creation of the probNet. The probNet only contains variables but no
          * links.
