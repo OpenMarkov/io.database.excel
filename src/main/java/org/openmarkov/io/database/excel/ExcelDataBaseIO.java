@@ -150,11 +150,11 @@ import java.util.List;
                 State[] aux = new State[1];
                 Variable variable = new Variable(variableName, variableStates[i].toArray(aux));
                 Node node = probNet.addNode(variable, NodeType.CHANCE);
-                node.additionalProperties = infoNode;
+                node.setAdditionalProperties(infoNode);
                 infoNode.put("Name", variableName);
                 i++;
             }
-            probNet.additionalProperties = ioNet;
+            probNet.setAdditionalProperties(ioNet);
             
             return new CaseDatabase(probNet.getVariables(), cases);
         }

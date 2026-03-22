@@ -77,10 +77,10 @@ import java.util.Scanner;
             infoNode.put("UseDefaultStates", "false");
             Variable variable = new Variable(variableName, states);
             Node node = probNet.addNode(variable, NodeType.CHANCE);
-            node.additionalProperties = infoNode;
+            node.setAdditionalProperties(infoNode);
             infoNode.put("Name", variableName);
         }
-        probNet.additionalProperties = ioNet;
+        probNet.setAdditionalProperties(ioNet);
         
         return probNet;
     }
