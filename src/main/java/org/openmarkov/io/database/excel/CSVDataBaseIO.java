@@ -57,6 +57,14 @@ import java.util.Scanner;
      * {@code ProbNet} with a
      * {@code openmarkov.networks.constraints.compound.BNConstraint}.
      */
+    /**
+     * Builds a Bayesian network containing only variables (no links) from the given names and states.
+     *
+     * @param fileName              the file name to use as the network name
+     * @param variablesNames        the names of the variables
+     * @param variablesStatesNames  the state names for each variable
+     * @return a {@link ProbNet} containing the variables
+     */
     public static ProbNet getBayesNetVariables(String fileName, List<String> variablesNames,
                                                List<List<String>> variablesStatesNames) {
         ProbNet probNet = new ProbNet(BayesianNetworkType.getUniqueInstance());
@@ -220,9 +228,9 @@ import java.util.Scanner;
     /**
      * Reads a data line of a 'csv' file.
      *
-     * @param variablesStatesNames
      * @param line                 Data to be parsed. {@code String}
      * @param variablesStates      Current states of variables that can be updated
+     * @param variablesStatesNames per-variable ordered list of state names, updated as new states are found
      *                             if appears new ones. {@code ArrayList} of {@code HashSet} of
      *                             {@code String}.
      *

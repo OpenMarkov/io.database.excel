@@ -20,6 +20,10 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 
+/**
+ * Reader and writer for the legacy Excel {@code .xls} (HSSF) format.
+ * Extends {@link ExcelDataBaseIO} to reuse common database I/O behaviour.
+ */
 @CaseDatabaseFormat(extension = "xls", name = "OldExcel") public class OldExcelDataBaseIO
         extends ExcelDataBaseIO {
     
