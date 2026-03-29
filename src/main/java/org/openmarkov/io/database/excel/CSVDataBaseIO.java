@@ -99,9 +99,6 @@ import java.util.Scanner;
      * returning the cases on the database.
      *
      * @return {@code CaseDatabase} with the cases in the database.
-     *
-     * @throws IOException if the file does not exist or hte file format is not
-     *                     correct.
      */
     @Override public @NotNull CaseDatabase load(File file) throws EmptyDatabaseException, FileNotFoundException {
         // TODO Solve: This method assumes that 1) ALL the states of every variable are always included in the dataset, 2) All the variables are discrete.
@@ -194,8 +191,6 @@ import java.util.Scanner;
      * @param probNet {@code ProbNet} contains the list of variables
      * @param cases   {@code ArrayList} of {@code int[]} examples to
      *                save in the database
-     *
-     * @throws java.lang.Exception
      */
     public void save(File file, ProbNet probNet, ArrayList<int[]> cases) throws IOException {
         int numCases = cases.size();
