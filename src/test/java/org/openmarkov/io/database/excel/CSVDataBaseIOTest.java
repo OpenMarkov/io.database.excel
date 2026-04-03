@@ -31,7 +31,7 @@ public class CSVDataBaseIOTest {
             "medBreak", "lrgBreak", "supt", "inft", "supn", "infn", "ante", "post", "loc48", "loc57", "loc48rrd",
             "loc57rrd", "va", "pvd", "vh", "quad", "fovea", "fupVa", "fupRetOff", "fupOil", "phthisis"};
     // Attributes
-    private String fileName = "/csv/Cataract-Data2.csv";
+    private final String fileName = "/csv/Cataract-Data2.csv";
     
     @BeforeEach public void setUp() {
     }

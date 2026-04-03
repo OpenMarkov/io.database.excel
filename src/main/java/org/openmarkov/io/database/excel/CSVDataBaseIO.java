@@ -50,7 +50,7 @@ import java.util.Scanner;
      * This variable is useful to avoid transcription problems when the data
      * source has been entered by persons.
      */
-    private static int translateToLowerUpperCase = 0;
+    private static final int translateToLowerUpperCase = 0;
     
     /**
      * Returns a bayesian network with a list of variables:
